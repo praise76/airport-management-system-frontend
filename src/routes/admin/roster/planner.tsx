@@ -158,7 +158,7 @@ function RosterPlannerPage() {
   };
 
   const handleCellClick = (userId: string, date: Date, entry?: RosterEntry) => {
-    if(!selectedRoster?.canEdit)return;
+    if(!selectedRoster?.canEdit && !(selectedRoster?.canCorrect && entry))return;
     setSelectedUserForEntry(userId);
     setSelectedDateForEntry(date);
     setEditingEntry(entry);
@@ -372,6 +372,7 @@ function RosterPlannerPage() {
             userId={selectedUserForEntry}
             date={selectedDateForEntry}
             existingEntry={editingEntry}
+            correctionMode={!!selectedRoster.canCorrect}
             unitDepartmentId={selectedRoster.unitDepartmentId}
           />
         )}

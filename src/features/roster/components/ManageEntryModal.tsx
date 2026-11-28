@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  useCorrectPublishedEntry,
   useAddRosterEntry,
   useUpdateRosterEntry,
   useDeleteRosterEntry,
@@ -30,6 +31,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 
 interface ManageEntryModalProps {
+  correctionMode?: boolean;
   rosterId: string;
   userId: string;
   date: Date;
@@ -40,6 +42,7 @@ interface ManageEntryModalProps {
 }
 
 export function ManageEntryModal({
+  correctionMode = false,
   rosterId,
   userId,
   date,
@@ -48,6 +51,8 @@ export function ManageEntryModal({
   onOpenChange,
   unitDepartmentId,
 }: ManageEntryModalProps) {
+  const [reason, setReason] = useState("");
+  const correction = useCorrectPublishedEntry();
   const [shift, setShift] = useState<ShiftType>("morning");
   const [shiftDefinitionId, setShiftDefinitionId] = useState<string>(""); // Selection state
   const [startTime, setStartTime] = useState("08:00");
@@ -138,7 +143,12 @@ export function ManageEntryModal({
       entryData.shiftDefinitionId = shiftDefinitionId;
     }
 
-    if (existingEntry) {
+    if (existingEntry && correctionMode) {
+      correction.mutate({rosterId,entryId:existingEntry.id,reason,updates:{shift,shiftStartTime:startTime,shiftEndTime:endTime,dutyPosition:position,dutyLocation:location,terminalId:terminalId && terminalId !== "none" ? terminalId : null}}, {
+        onSuccess:()=>{toast.success("Published shift corrected");onOpenChange(false);},
+        onError:(error:any)=>toast.error(error?.message || "Could not correct this shift"),
+      });
+    } else if (existingEntry) {
       updateMutation.mutate(
         { rosterId, entryId: existingEntry.id, updates: entryData },
         {
@@ -287,8 +297,9 @@ export function ManageEntryModal({
             </Select>
           </div>
 
+          {correctionMode && <div className="space-y-2"><Label htmlFor="correction-reason">Reason for correction</Label><Input id="correction-reason" value={reason} onChange={e=>setReason(e.target.value)} required minLength={3} maxLength={2000}/></div>}
           <DialogFooter className="fle sm:justify-between">
-            {existingEntry && (
+            {existingEntry && !correctionMode && (
               <Button
                 type="button"
                 variant="destructive"
@@ -308,7 +319,7 @@ export function ManageEntryModal({
               </Button>
               <Button
                 type="submit"
-                disabled={addMutation.isPending || updateMutation.isPending}
+                disabled={addMutation.isPending || updateMutation.isPending || correction.isPending || (correctionMode && reason.trim().length < 3)}
               >
                 {existingEntry ? "Save Changes" : "Add Shift"}
               </Button>

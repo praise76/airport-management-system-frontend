@@ -447,3 +447,9 @@ export const useCoverRosterEntry = () => {
   return data.data as RosterEntry;
  },onSuccess:(_data,v)=>{client.invalidateQueries({queryKey:['roster',v.rosterId]});client.invalidateQueries({queryKey:['my-roster']});}});
 };
+
+export const useCorrectPublishedEntry = () => {
+ const client=useQueryClient();
+ return useMutation({mutationFn:async (v:{rosterId:string;entryId:string;reason:string;updates:Partial<RosterEntry>}) => (await api.post(`/roster/${v.rosterId}/entries/${v.entryId}/correct`,{reason:v.reason,updates:v.updates})).data.data,
+ onSuccess:(_data,v)=>{client.invalidateQueries({queryKey:['roster',v.rosterId]});client.invalidateQueries({queryKey:['my-roster']});}});
+};
