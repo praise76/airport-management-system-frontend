@@ -23,6 +23,7 @@ import {
 	XCircle,
 } from "lucide-react";
 import { PermitBadge } from "@/components/stakeholders/PermitBadge";
+import { CompanyStations } from "@/features/station-approvals/CompanyStations";
 import { CurrentlyWith } from "@/components/stakeholders/PermitTrail";
 import { PermitDecision } from "@/components/stakeholders/PermitDecision";
 import { RoutingButtons } from "@/components/stakeholders/RoutingActions";
@@ -230,13 +231,7 @@ function StakeholderDetailPage() {
 				</div>
 			</div>
 
-      {stakeholder.requestedStations?.length ? (
-        <div className="rounded-lg border p-4 text-sm">
-          <p className="font-medium">Requested stations</p>
-          <p className="text-muted-foreground">{stakeholder.requestedStations.map((station) => station.name).join(", ")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Requested access is subject to approval.</p>
-        </div>
-      ) : null}
+      <CompanyStations companyId={stakeholder.id} requested={stakeholder.requestedStations ?? []} />
 
 			{/* Tabs */}
 			<div className="border-b">

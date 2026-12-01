@@ -36,6 +36,7 @@ import { Route as AttendanceIndexRouteImport } from './routes/attendance/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as TerminalsImprestRouteImport } from './routes/terminals/imprest'
 import { Route as StakeholdersVerificationRouteImport } from './routes/stakeholders/verification'
+import { Route as StakeholdersStationApprovalsRouteImport } from './routes/stakeholders/station-approvals'
 import { Route as StakeholdersRenewalsRouteImport } from './routes/stakeholders/renewals'
 import { Route as StakeholdersPermitsRouteImport } from './routes/stakeholders/permits'
 import { Route as StakeholdersNoticesRouteImport } from './routes/stakeholders/notices'
@@ -233,6 +234,12 @@ const StakeholdersVerificationRoute =
   StakeholdersVerificationRouteImport.update({
     id: '/stakeholders/verification',
     path: '/stakeholders/verification',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const StakeholdersStationApprovalsRoute =
+  StakeholdersStationApprovalsRouteImport.update({
+    id: '/stakeholders/station-approvals',
+    path: '/stakeholders/station-approvals',
     getParentRoute: () => rootRouteImport,
   } as any)
 const StakeholdersRenewalsRoute = StakeholdersRenewalsRouteImport.update({
@@ -604,6 +611,7 @@ export interface FileRoutesByFullPath {
   '/stakeholders/notices': typeof StakeholdersNoticesRoute
   '/stakeholders/permits': typeof StakeholdersPermitsRoute
   '/stakeholders/renewals': typeof StakeholdersRenewalsRoute
+  '/stakeholders/station-approvals': typeof StakeholdersStationApprovalsRoute
   '/stakeholders/verification': typeof StakeholdersVerificationRoute
   '/terminals/imprest': typeof TerminalsImprestRoute
   '/admin': typeof AdminIndexRoute
@@ -693,6 +701,7 @@ export interface FileRoutesByTo {
   '/stakeholders/notices': typeof StakeholdersNoticesRoute
   '/stakeholders/permits': typeof StakeholdersPermitsRoute
   '/stakeholders/renewals': typeof StakeholdersRenewalsRoute
+  '/stakeholders/station-approvals': typeof StakeholdersStationApprovalsRoute
   '/stakeholders/verification': typeof StakeholdersVerificationRoute
   '/terminals/imprest': typeof TerminalsImprestRoute
   '/admin': typeof AdminIndexRoute
@@ -785,6 +794,7 @@ export interface FileRoutesById {
   '/stakeholders/notices': typeof StakeholdersNoticesRoute
   '/stakeholders/permits': typeof StakeholdersPermitsRoute
   '/stakeholders/renewals': typeof StakeholdersRenewalsRoute
+  '/stakeholders/station-approvals': typeof StakeholdersStationApprovalsRoute
   '/stakeholders/verification': typeof StakeholdersVerificationRoute
   '/terminals/imprest': typeof TerminalsImprestRoute
   '/admin/': typeof AdminIndexRoute
@@ -878,6 +888,7 @@ export interface FileRouteTypes {
     | '/stakeholders/notices'
     | '/stakeholders/permits'
     | '/stakeholders/renewals'
+    | '/stakeholders/station-approvals'
     | '/stakeholders/verification'
     | '/terminals/imprest'
     | '/admin'
@@ -967,6 +978,7 @@ export interface FileRouteTypes {
     | '/stakeholders/notices'
     | '/stakeholders/permits'
     | '/stakeholders/renewals'
+    | '/stakeholders/station-approvals'
     | '/stakeholders/verification'
     | '/terminals/imprest'
     | '/admin'
@@ -1058,6 +1070,7 @@ export interface FileRouteTypes {
     | '/stakeholders/notices'
     | '/stakeholders/permits'
     | '/stakeholders/renewals'
+    | '/stakeholders/station-approvals'
     | '/stakeholders/verification'
     | '/terminals/imprest'
     | '/admin/'
@@ -1148,6 +1161,7 @@ export interface RootRouteChildren {
   StakeholdersNoticesRoute: typeof StakeholdersNoticesRoute
   StakeholdersPermitsRoute: typeof StakeholdersPermitsRoute
   StakeholdersRenewalsRoute: typeof StakeholdersRenewalsRoute
+  StakeholdersStationApprovalsRoute: typeof StakeholdersStationApprovalsRoute
   StakeholdersVerificationRoute: typeof StakeholdersVerificationRoute
   TerminalsImprestRoute: typeof TerminalsImprestRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -1375,6 +1389,13 @@ declare module '@tanstack/react-router' {
       path: '/stakeholders/verification'
       fullPath: '/stakeholders/verification'
       preLoaderRoute: typeof StakeholdersVerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stakeholders/station-approvals': {
+      id: '/stakeholders/station-approvals'
+      path: '/stakeholders/station-approvals'
+      fullPath: '/stakeholders/station-approvals'
+      preLoaderRoute: typeof StakeholdersStationApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stakeholders/renewals': {
@@ -1904,6 +1925,7 @@ const rootRouteChildren: RootRouteChildren = {
   StakeholdersNoticesRoute: StakeholdersNoticesRoute,
   StakeholdersPermitsRoute: StakeholdersPermitsRoute,
   StakeholdersRenewalsRoute: StakeholdersRenewalsRoute,
+  StakeholdersStationApprovalsRoute: StakeholdersStationApprovalsRoute,
   StakeholdersVerificationRoute: StakeholdersVerificationRoute,
   TerminalsImprestRoute: TerminalsImprestRoute,
   AdminIndexRoute: AdminIndexRoute,

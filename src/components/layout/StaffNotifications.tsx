@@ -34,6 +34,8 @@ function target(n: StaffNotification): { to: string; params?: Record<string, str
 			return n.relatedEntityId
 				? { to: "/stakeholders/$stakeholderId", params: { stakeholderId: n.relatedEntityId } }
 				: { to: "/stakeholders" };
+		case "station_approval":
+			return { to: "/stakeholders/station-approvals" };
 		case "conversation":
 			return n.relatedEntityId
 				? { to: "/messages/$conversationId", params: { conversationId: n.relatedEntityId } }

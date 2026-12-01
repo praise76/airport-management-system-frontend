@@ -117,6 +117,12 @@ const navGroups: NavGroup[] = [
             { label: "Company messages", to: "/stakeholders/company-messages", icon: FileText },
             { label: "On-duty cards", to: "/stakeholders/cards", icon: FileText },
             { label: "Gate card check", to: "/stakeholders/gate-check", icon: FileText },
+            {
+                label: "Station approvals",
+                to: "/stakeholders/station-approvals",
+                icon: FileText,
+                roles: ["SUPER_ADMIN", "HOD", "HOU"],
+            },
 			{
 				label: "Tasks",
 				to: "/tasks",
