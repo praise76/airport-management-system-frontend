@@ -34,6 +34,10 @@ function target(n: StaffNotification): { to: string; params?: Record<string, str
 			return n.relatedEntityId
 				? { to: "/stakeholders/$stakeholderId", params: { stakeholderId: n.relatedEntityId } }
 				: { to: "/stakeholders" };
+		case "conversation":
+			return n.relatedEntityId
+				? { to: "/messages/$conversationId", params: { conversationId: n.relatedEntityId } }
+				: { to: "/messages" };
 		case "swap_request":
 			return { to: "/swaps" };
 		case "task":
@@ -54,7 +58,8 @@ function target(n: StaffNotification): { to: string; params?: Record<string, str
 
 /**
  * The staff bell: what has happened to me (a swap asked of me or decided, a task given to me,
- * leave to review or decided, a document minuted to me). Opening one marks it read and goes to it.
+ * leave to review or decided, a document minuted to me, a ping or urgent message). Opening one marks
+ * it read and goes to it.
  */
 export function StaffNotifications() {
 	const [open, setOpen] = useState(false);

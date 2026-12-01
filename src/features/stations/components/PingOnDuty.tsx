@@ -64,6 +64,8 @@ export function PingOnDuty({
 				messageType: urgent ? "emergency" : "text",
 				priority: urgent ? "critical" : "normal",
 				requiresAcknowledgment: urgent,
+				// Rings the recipients' bell even when the ping is not urgent.
+				metadata: { ping: true },
 			});
 			return convo.id as string;
 		},

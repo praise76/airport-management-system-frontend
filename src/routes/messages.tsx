@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAllDepartments } from "@/hooks/departments";
 import { avsecCodes, showChat } from "@/lib/chatRules";
+import { chatSections } from "@/lib/chatSections";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
 import { useMessagingStore } from "@/stores/messages";
@@ -168,98 +169,21 @@ function MessagesLayout() {
 							</div>
 						)}
 
-						{/* Station Channels (Shift + Master) */}
-						{filteredConversations.some(
-							(c) =>
-								c.type === "unit" &&
-								(c.settings?.isStationChannel ||
-									c.settings?.isStationMasterChannel),
-						) && (
-							<div className="space-y-1">
+						{chatSections(filteredConversations).map((section) => (
+							<div key={section.title} className="space-y-1">
 								<h3 className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-									Station Channels
+									{section.title}
 								</h3>
-								{filteredConversations
-									.filter(
-										(c) =>
-											c.type === "unit" &&
-											(c.settings?.isStationChannel ||
-												c.settings?.isStationMasterChannel),
-									)
-									// Sort: Shift channels first, then Master
-									.sort((a, b) => {
-										if (
-											a.settings?.isStationChannel &&
-											!b.settings?.isStationChannel
-										)
-											return -1;
-										if (
-											!a.settings?.isStationChannel &&
-											b.settings?.isStationChannel
-										)
-											return 1;
-										return 0;
-									})
-									.map((conv) => (
-										<ConversationListItem
-											key={conv.id}
-											conversation={conv}
-											isActive={location.pathname === `/messages/${conv.id}`}
-											onClick={() => navigate({ to: `/messages/${conv.id}` })}
-										/>
-									))}
+								{section.chats.map((conv) => (
+									<ConversationListItem
+										key={conv.id}
+										conversation={conv}
+										isActive={location.pathname === `/messages/${conv.id}`}
+										onClick={() => navigate({ to: `/messages/${conv.id}` })}
+									/>
+								))}
 							</div>
-						)}
-
-						{/* Unit & Department Channels */}
-						{filteredConversations.some(
-							(c) =>
-								(c.type === "unit" || c.type === "department") &&
-								!c.settings?.isStationChannel &&
-								!c.settings?.isStationMasterChannel,
-						) && (
-							<div className="space-y-1">
-								<h3 className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-									Unit & Department Channels
-								</h3>
-								{filteredConversations
-									.filter(
-										(c) =>
-											(c.type === "unit" || c.type === "department") &&
-											!c.settings?.isStationChannel &&
-											!c.settings?.isStationMasterChannel,
-									)
-									.map((conv) => (
-										<ConversationListItem
-											key={conv.id}
-											conversation={conv}
-											isActive={location.pathname === `/messages/${conv.id}`}
-											onClick={() => navigate({ to: `/messages/${conv.id}` })}
-										/>
-									))}
-							</div>
-						)}
-
-						{/* Direct Messages */}
-						{filteredConversations.some(
-							(c) => c.type === "direct" || c.type === "group",
-						) && (
-							<div className="space-y-1">
-								<h3 className="px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-									Direct & Group Messages
-								</h3>
-								{filteredConversations
-									.filter((c) => c.type === "direct" || c.type === "group")
-									.map((conv) => (
-										<ConversationListItem
-											key={conv.id}
-											conversation={conv}
-											isActive={location.pathname === `/messages/${conv.id}`}
-											onClick={() => navigate({ to: `/messages/${conv.id}` })}
-										/>
-									))}
-							</div>
-						)}
+						))}
 						{hasNextPage && (
 							<Button
 								variant="outline"

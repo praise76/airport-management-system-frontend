@@ -97,6 +97,8 @@ export function ReportIssue({
 				messageType: urgent ? "emergency" : "text",
 				priority: urgent ? "critical" : "normal",
 				requiresAcknowledgment: urgent,
+				// Rings the recipients' bell even when the ping is not urgent.
+				metadata: { ping: true },
 			});
 			return { id: convo.id as string, count: to.length };
 		},
