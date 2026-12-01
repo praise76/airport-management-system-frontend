@@ -13,7 +13,7 @@ export interface Roster {
   departmentId: string;
 
   approvalStatus: RosterStatus;
-  canCorrect?: boolean; canCover?: boolean; canEdit?: boolean; canSubmit?: boolean; canPublish?: boolean; canReturn?: boolean; canDelete?: boolean;
+  canCorrect?: boolean; canCover?: boolean; canEdit?: boolean; canSubmit?: boolean; canPublish?: boolean; canReturn?: boolean; canDelete?: boolean; canUnpublish?: boolean; canDeletePublished?: boolean;
   returnComment?: string | null; submittedAt?: string | null;
   notes?: string;
 }

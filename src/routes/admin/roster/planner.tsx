@@ -50,6 +50,7 @@ import { toast } from "sonner";
 import { byCrew, useCrewMap } from "@/features/roster/useCrewMap";
 import { RosterSectionNav } from "@/features/roster/components/RosterSectionNav";
 import { CoverForToday } from "@/features/roster/cover/CoverForToday";
+import { WithdrawRosterActions } from "@/features/roster/components/WithdrawRosterActions";
 
 export const Route = createFileRoute("/admin/roster/planner")({
   beforeLoad: requireStaff(),
@@ -286,6 +287,7 @@ function RosterPlannerPage() {
             )}
 
             <RosterWorkflowActions roster={selectedRoster} onPublish={handleApprove} publishing={approveMutation.isPending}/>
+            <WithdrawRosterActions key={selectedRoster.id} roster={selectedRoster} onDeleted={() => setSelectedRosterId(null)} />
           </div>
         </div>
 

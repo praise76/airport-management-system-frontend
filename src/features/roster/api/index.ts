@@ -453,3 +453,20 @@ export const useCorrectPublishedEntry = () => {
  return useMutation({mutationFn:async (v:{rosterId:string;entryId:string;reason:string;updates:Partial<RosterEntry>}) => (await api.post(`/roster/${v.rosterId}/entries/${v.entryId}/correct`,{reason:v.reason,updates:v.updates})).data.data,
  onSuccess:(_data,v)=>{client.invalidateQueries({queryKey:['roster',v.rosterId]});client.invalidateQueries({queryKey:['my-roster']});}});
 };
+
+/** Withdraw a published roster before its first day: back to draft, or (admins) removed. */
+export const useWithdrawRoster = () => {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: async ({ id, action, reason }: { id: string; action: "unpublish" | "delete"; reason: string }) => {
+			if (action === "delete") await api.delete(`/roster/${id}`, { data: { reason } });
+			else await api.post(`/roster/${id}/unpublish`, { reason });
+		},
+		onSuccess: (_data, v) => {
+			void client.invalidateQueries({ queryKey: ["rosters"] });
+			void client.invalidateQueries({ queryKey: ["my-roster"] });
+			// A deleted roster must not be fetched again.
+			if (v.action === "unpublish") void client.invalidateQueries({ queryKey: ["roster", v.id] });
+		},
+	});
+};
