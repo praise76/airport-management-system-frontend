@@ -27,6 +27,8 @@ export interface Conversation {
   id: string;
   type: ConversationType;
   name?: string | null;
+  /** Null on the airport-wide chats, such as the airport emergency alert group. */
+  departmentId?: string | null;
   description?: string | null;
   lastMessageAt?: string;
   lastMessagePreview?: string;

@@ -64,7 +64,12 @@ function ConversationView() {
 	const [handoverOpen, setHandoverOpen] = useState(false);
 	// An emergency alert: critical, and everyone in the chat must acknowledge it.
 	const [alertMode, setAlertMode] = useState(false);
-	const mayAlert = canSendAlert(user);
+	// In an alert group the server decides who posts (acting cover and posts count, not only the role),
+	// and returns the answer as the membership's canPost.
+	const isAlertGroup = Boolean(conversation?.settings?.isEmergencyAlertGroup);
+	const mayAlert = isAlertGroup
+		? conversation?.membership?.canPost === true
+		: canSendAlert(user);
 
 	useEffect(() => {
 		setActiveConversation(conversationId);
@@ -130,10 +135,6 @@ function ConversationView() {
 				]
 					.filter(Boolean)
 					.join(" · ");
-	// An alert group takes posts from supervisors and heads only; the server says so, this just avoids offering the box.
-	const mustWatchOnly =
-		Boolean(conversation?.settings?.isEmergencyAlertGroup) &&
-		!canSendAlert(user);
 	const isHandoverChannel =
 		conversation?.type === "unit" &&
 		Boolean(
@@ -191,10 +192,14 @@ function ConversationView() {
 						asked to acknowledge it. You will see who has and who hasn't.
 					</output>
 				)}
-				{conversation?.membership?.canPost === false || mustWatchOnly ? (
+				{conversation?.membership?.canPost === false || (isAlertGroup && !mayAlert) ? (
 					<p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-						{conversation?.settings?.isEmergencyAlertGroup
-							? "Only supervisors and heads post here. You will see every alert, and you can acknowledge each one."
+						{isAlertGroup
+							? `${
+									conversation?.departmentId
+										? "Only supervisors and heads post here."
+										: "Only the RGM, ACOS, heads of department, anyone acting for them and the Medical Officer post here."
+								} You will see every alert, and you can acknowledge each one.`
 							: "You can read this chat but not post in it."}
 					</p>
 				) : (
