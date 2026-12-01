@@ -760,6 +760,12 @@ function PermitsPage() {
 							</div>
 
 							<div className="grid grid-cols-2 gap-4">
+								{selectedPermit.concessionaireCode && (
+									<div className="bg-slate-800/50 rounded-lg p-3 col-span-2">
+										<p className="text-slate-400 text-sm">Company code</p>
+										<p className="text-white font-medium">{selectedPermit.concessionaireCode}</p>
+									</div>
+								)}
 								<div className="bg-slate-800/50 rounded-lg p-3">
 									<p className="text-slate-400 text-sm">Person Name</p>
 									<p className="text-white font-medium">

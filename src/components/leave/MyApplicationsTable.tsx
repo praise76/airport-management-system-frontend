@@ -45,6 +45,14 @@ const getStatusBadge = (status: string) => {
   }
 };
 
+/** What cancelling does depends on whether the leave has already been approved. */
+export const cancelDescription = (app: Pick<LeaveApplication, "leaveType" | "startDate" | "endDate" | "status">) => {
+  const what = `${app.leaveType} leave, ${app.startDate} to ${app.endDate}.`;
+  return app.status === "approved"
+    ? `${what} This leave is approved. Days not yet taken go back to your balance, your rostered shifts on them are restored, and your approvers are told.`
+    : `${what} Your approvers will no longer see it.`;
+};
+
 export function MyApplicationsTable({
   applications,
   loading,
@@ -139,7 +147,7 @@ export function MyApplicationsTable({
         open={!!toCancel}
         onOpenChange={(o) => !o && setToCancel(null)}
         title="Cancel this leave request?"
-        description={toCancel ? `${toCancel.leaveType} leave, ${toCancel.startDate} to ${toCancel.endDate}. Your approvers will no longer see it.` : ""}
+        description={toCancel ? cancelDescription(toCancel) : ""}
         confirmLabel="Cancel request"
         cancelLabel="Keep it"
         variant="destructive"

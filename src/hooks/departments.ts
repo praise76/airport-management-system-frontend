@@ -153,7 +153,7 @@ export function useAssignHOD() {
 			if (data) {
 				queryClient.setQueryData(["departments", data.id], data);
 				const role = data.departmentLevel === 2 ? "Head of Unit" : "Head of Department";
-				toast.success(`${role} assigned successfully`);
+				toast.success(`${role} ${data.headUserId ? "assigned successfully" : "removed"}`);
 			} else {
 				toast.success("Head assigned successfully");
 			}

@@ -68,7 +68,8 @@ export type UpdateDepartmentRequest = {
 };
 
 export type AssignHODRequest = {
-	hodUserId: string;
+	/** null removes the current head. */
+	hodUserId: string | null;
 };
 
 export async function createDepartment(

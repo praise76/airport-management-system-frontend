@@ -117,7 +117,9 @@ export function CoverForToday({ rosterId, entries, nameOf }: Props) {
 					setEntryId("");
 					setStationId("");
 				},
-				onError: () => toast.error("The cover was not saved. Try again."),
+				// The server's reason, such as "Only the responsible heads may assign this cover".
+				onError: (error: { message?: string }) =>
+					toast.error(error?.message || "The cover was not saved. Try again."),
 			},
 		);
 	};
@@ -135,6 +137,8 @@ export function CoverForToday({ rosterId, entries, nameOf }: Props) {
 					toast.success(
 						`${nameOf(e.staffId)} is back on their normal post.`,
 					),
+				onError: (error: { message?: string }) =>
+					toast.error(error?.message || "The cover was not removed. Try again."),
 			},
 		);
 	};

@@ -264,6 +264,17 @@ function DepartmentsPage() {
     setSelectedDept(null);
   };
 
+  const handleRemoveHead = async () => {
+    if (!selectedDept) return;
+    await assignMutation.mutateAsync({
+      id: selectedDept.id,
+      input: { hodUserId: null },
+    });
+    setAssignHODDialog(false);
+    setHodUserId("");
+    setSelectedDept(null);
+  };
+
   const handleDelete = async () => {
     if (!departmentToDelete) return;
     try {
@@ -709,6 +720,23 @@ function DepartmentsPage() {
               placeholder="Search by name..."
             />
           </div>
+          {selectedDept?.headUserId && (
+            <div className="space-y-2 rounded-md border p-3">
+              <p className="text-sm text-muted-foreground">
+                {selectedDept.name} has a head. Removing them ends the rights that come from
+                being recorded as head. If they also hold a head post, end that post as well.
+              </p>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={handleRemoveHead}
+                disabled={assignMutation.isPending}
+              >
+                Remove current head
+              </Button>
+            </div>
+          )}
           <DialogFooter>
             <Button
               type="button"
