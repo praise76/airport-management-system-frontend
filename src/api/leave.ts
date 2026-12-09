@@ -68,7 +68,13 @@ function toApplication(r: any, level?: ApprovalLevel): LeaveApplication {
 			? `${r.handoverTo.firstName ?? ""} ${r.handoverTo.lastName ?? ""}`.trim()
 			: r.handoverToName,
 		handoverNotes: r.handoverNotes,
-		rejectionReason: r.rejectionReason ?? r.reviewComments,
+		rejectionReason: r.rejectionReason ?? (r.hrApproved === false ? r.hrComments : r.hodApproved === false ? r.hodComments : r.supervisorApproved === false ? r.supervisorComments : r.reviewComments),
+		reviews: (["supervisor", "hod", "hr"] as const).flatMap(level => typeof r[`${level}Approved`] === "boolean" ? [{
+			level,
+			approved: r[`${level}Approved`],
+			comments: r[`${level}Comments`] ?? undefined,
+			reviewedAt: r[`${level}ReviewedAt`] ?? undefined,
+		}] : []),
 		staffName: r.staffName ?? ([first, last].filter(Boolean).join(" ") || undefined),
 		staffId: r.userId ?? r.staffId,
 		level,

@@ -35,6 +35,7 @@ export interface LeaveApplication {
     handoverToName?: string;
     handoverNotes?: string;
     rejectionReason?: string;
+    reviews?: { level: ApprovalLevel; approved: boolean; comments?: string; reviewedAt?: string }[];
     staffName?: string; // For manager view
     staffId?: string; // For manager view
     level?: ApprovalLevel; // For manager view: the step this request is waiting at

@@ -177,7 +177,7 @@ export function TerminalDutyBoard({ canPing }: { canPing: boolean }) {
 	const { data: terminals = [] } = useTerminals();
 	// Where the person clocked in today, from today's clock-in and clock-out events.
 	const sessions = useQuery({
-		queryKey: ["board", "my-today"],
+		queryKey: ["board", user?.organizationId, user?.userId ?? user?.id, "my-today"],
 		queryFn: async () =>
 			openSession(
 				list((await api.get("/attendance/me/today")).data?.data?.logs),
@@ -185,7 +185,7 @@ export function TerminalDutyBoard({ canPing }: { canPing: boolean }) {
 	});
 	// Their shifts yesterday and today (a night shift from yesterday may still be running).
 	const shifts = useQuery({
-		queryKey: ["board", "my-shifts"],
+		queryKey: ["board", user?.organizationId, user?.userId ?? user?.id, "my-shifts"],
 		queryFn: async () => {
 			const d = (n: number) =>
 				new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
@@ -199,13 +199,13 @@ export function TerminalDutyBoard({ canPing }: { canPing: boolean }) {
 		},
 	});
 	const all = useQuery({
-		queryKey: ["board", "all"],
+		queryKey: ["board", user?.organizationId, user?.userId ?? user?.id, "all"],
 		queryFn: () => fetchBoard(),
 		refetchInterval: 60_000,
 	});
 	const boards = useQueries({
 		queries: terminals.map((t) => ({
-			queryKey: ["board", t.id],
+			queryKey: ["board", user?.organizationId, user?.userId ?? user?.id, t.id],
 			queryFn: () => fetchBoard(t.id),
 			refetchInterval: 60_000,
 		})),

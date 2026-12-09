@@ -28,6 +28,7 @@ export const useDutyBoardData = (departmentId = 'all', terminalId?: string) => {
       }
       
     } catch (err) {
+      setData(null);
       setError('Failed to fetch duty board data');
       console.error(err);
     } finally {

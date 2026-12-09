@@ -47,13 +47,30 @@ const coverageStyles = `
 `;
 
 export const Route = createFileRoute("/public/duty-board")({
-	component: PublicDutyBoardPage,
+	component: StaffDutyBoardPage,
 	validateSearch: (search: Record<string, unknown>) => {
 		return {
 			terminalId: (search.terminalId as string) || undefined,
 		};
 	},
 });
+
+function StaffDutyBoardPage() {
+	const user = useAuthStore((state) => state.user);
+	const token = useAuthStore((state) => state.accessToken);
+	if (!token || !user || isStakeholderUser(user)) {
+		return (
+			<div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-50 p-6">
+				<div className="max-w-md space-y-4 text-center">
+					<h1 className="text-2xl font-semibold">Staff sign-in required</h1>
+					<p className="text-slate-400">The duty board is available to signed-in airport staff.</p>
+					<Link to="/auth/login" className="inline-flex rounded-md bg-blue-600 px-4 py-2 text-white">Sign in as staff</Link>
+				</div>
+			</div>
+		);
+	}
+	return <PublicDutyBoardPage key={`${user.organizationId}:${user.userId ?? user.id}`} />;
+}
 
 function PublicDutyBoardPage() {
 	const search = Route.useSearch();

@@ -16,6 +16,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cancelLeaveRequest } from "@/api/self-service";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface MyApplicationsTableProps {
   applications: LeaveApplication[];
@@ -61,6 +62,7 @@ export function MyApplicationsTable({
   // QA finding LV-06: applicants had no way to withdraw a pending request.
   const qc = useQueryClient();
   const [toCancel, setToCancel] = useState<LeaveApplication | null>(null);
+  const [selected, setSelected] = useState<LeaveApplication | null>(null);
   const cancel = useMutation({
     mutationFn: (id: string) => cancelLeaveRequest(id, "Withdrawn by applicant"),
     onSuccess: () => {
@@ -132,7 +134,7 @@ export function MyApplicationsTable({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => onViewDetails?.(app)}
+                    onClick={() => onViewDetails ? onViewDetails(app) : setSelected(app)}
                     aria-label={`View leave request ${app.applicationNumber}`}
                   >
                     <Eye className="h-4 w-4" />
@@ -143,6 +145,60 @@ export function MyApplicationsTable({
           ))}
         </TableBody>
       </Table>
+      <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Leave request details</DialogTitle>
+            <DialogDescription>{selected?.applicationNumber}</DialogDescription>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-4 text-sm">
+              <div className="flex items-center justify-between">
+                <span>{selected.leaveType} leave</span>
+                {getStatusBadge(selected.status)}
+              </div>
+              <p>
+                {format(new Date(selected.startDate), "d MMM yyyy")} – {format(new Date(selected.endDate), "d MMM yyyy")}
+                {" · "}{selected.days} working day(s)
+              </p>
+              <div>
+                <h3 className="font-medium">Your reason</h3>
+                <p className="mt-1 whitespace-pre-wrap">{selected.reason}</p>
+              </div>
+              {selected.status === "rejected" && (
+                <div className="rounded-md border border-red-200 p-3">
+                  <h3 className="font-medium">Rejection reason</h3>
+                  <p className="mt-1 whitespace-pre-wrap">
+                    {selected.rejectionReason || "No reason was recorded. Contact your reviewer for details."}
+                  </p>
+                </div>
+              )}
+              {!!selected.reviews?.length && (
+                <div>
+                  <h3 className="font-medium">Review history</h3>
+                  <ul className="mt-2 space-y-3">
+                    {selected.reviews.map(review => (
+                      <li key={review.level}>
+                        <p className="capitalize">
+                          {review.level === "hr" ? "HR" : review.level}: {review.approved ? "Approved" : "Rejected"}
+                        </p>
+                        {review.comments && !(selected.status === "rejected" && review.comments === selected.rejectionReason) && (
+                          <p className="whitespace-pre-wrap text-muted-foreground">{review.comments}</p>
+                        )}
+                        {review.reviewedAt && (
+                          <p className="text-xs text-muted-foreground">
+                            {format(new Date(review.reviewedAt), "d MMM yyyy, HH:mm")}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
       <ConfirmDialog
         open={!!toCancel}
         onOpenChange={(o) => !o && setToCancel(null)}
