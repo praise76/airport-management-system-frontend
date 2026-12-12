@@ -59,11 +59,11 @@ export function Overview() {
 		<div className="space-y-8">
 			<section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
 				<StatTile
-					label="Documents in workflow"
-					description="Items moving through approvals"
+					label="Documents"
+					description="Documents you can access"
 					icon={FileText}
 					tone="primary"
-					value={documentsQuery.data?.data?.length ?? 0}
+					value={documentsQuery.data?.pagination?.total ?? documentsQuery.data?.data?.length ?? 0}
 					footer={`${
 						documentsQuery.data?.pagination?.total ??
 						documentsQuery.data?.data?.length ??
@@ -131,7 +131,7 @@ export function Overview() {
 					<div className="flex items-center justify-between border-b px-5 py-4">
 						<div>
 							<h2 className="text-base font-semibold">
-								Latest documents in workflow
+								Latest documents
 							</h2>
 							<p className="text-sm text-muted-foreground">
 								Track routing and approvals across departments
@@ -179,7 +179,7 @@ export function Overview() {
 						{(documentsQuery.data?.data?.length ?? 0) === 0 &&
 							!documentsQuery.isLoading && (
 								<p className="px-5 py-6 text-sm text-muted-foreground">
-									No documents in workflow yet.
+									No documents available yet.
 								</p>
 							)}
 					</div>

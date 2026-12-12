@@ -12,6 +12,8 @@ export interface Position {
 }
 
 export interface PositionInput {
+  code?: string;
+  scope?: string;
   organizationId: string;
   departmentId?: string;
   title: string;

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/stores/auth";
 import { toast } from "sonner";
 import * as DocumentsApi from "@/api/stakeholder-documents";
 import { errorMessage } from "@/lib/stakeholder-documents";
@@ -77,4 +78,13 @@ export function useDocumentQueue(params: DocumentQueueParams) {
 		queryKey: ["stakeholder-documents", "queue", params],
 		queryFn: () => DocumentsApi.listDocumentQueue(params),
 	});
+}
+
+export function useStakeholderDocumentAccess() {
+ const user = useAuthStore(s => s.user);
+ return useQuery({
+  queryKey: ['stakeholder-document-access', user?.organizationId, user?.id || user?.userId],
+  queryFn: () => DocumentsApi.getStakeholderDocumentAccess(),
+  enabled: !!user && user.type !== 'stakeholder',
+ });
 }

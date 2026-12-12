@@ -235,13 +235,8 @@ const navGroups: NavGroup[] = [
 		label: "Compliance & safety",
 		items: [
 			{ label: "Geofence", to: "/geofence", icon: MapPin, roles: [...ROLE_GROUPS.admins] },
-			{
-				label: "Security",
-				to: "/security",
-				icon: ShieldAlert,
-				roles: ["ACOS"],
-			},
-			{ label: "RGM", to: "/rgm", icon: Shield, roles: ["RGM"] },
+
+			{ label: "Record maintenance", to: "/admin/records", icon: Shield, roles: ["SUPER_ADMIN"] },
 		],
 	},
 	{

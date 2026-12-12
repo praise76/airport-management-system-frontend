@@ -79,6 +79,7 @@ function DocumentsPage() {
       : "personal",
   );
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
 
   // Someone acting for a head sees that head's department's documents: start on the department view
   // when the delegation turns out to be active (it is looked up after the page opens).
@@ -88,6 +89,7 @@ function DocumentsPage() {
   }, [isActing]);
 
   const { data, isLoading, error } = useDocuments({
+    search: search.trim() || undefined,
     page,
     limit: 20,
     documentType: documentType || undefined,
@@ -99,6 +101,7 @@ function DocumentsPage() {
   return (
     <div className="space-y-6">
       <DocumentsTabs />
+      <label className="block space-y-1"><span className="text-sm">Search documents</span><input aria-label="Search documents" type="search" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="Subject, registry number or sender" className="w-full max-w-lg rounded border bg-background p-2"/></label>
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>

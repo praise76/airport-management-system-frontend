@@ -83,6 +83,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-pas
 import { Route as AuthChangePasswordRouteImport } from './routes/auth/change-password'
 import { Route as AdminStaffRouteImport } from './routes/admin/staff'
 import { Route as AdminRoutingRouteImport } from './routes/admin/routing'
+import { Route as AdminRecordsRouteImport } from './routes/admin/records'
 import { Route as RosterTemplatesIndexRouteImport } from './routes/roster/templates/index'
 import { Route as RosterPatternsIndexRouteImport } from './routes/roster/patterns/index'
 import { Route as InventoryStockIndexRouteImport } from './routes/inventory/stock/index'
@@ -477,6 +478,11 @@ const AdminRoutingRoute = AdminRoutingRouteImport.update({
   path: '/admin/routing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRecordsRoute = AdminRecordsRouteImport.update({
+  id: '/admin/records',
+  path: '/admin/records',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RosterTemplatesIndexRoute = RosterTemplatesIndexRouteImport.update({
   id: '/roster/templates/',
   path: '/roster/templates/',
@@ -565,6 +571,7 @@ const AdminStaffIdEditRoute = AdminStaffIdEditRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/messages': typeof MessagesRouteWithChildren
+  '/admin/records': typeof AdminRecordsRoute
   '/admin/routing': typeof AdminRoutingRoute
   '/admin/staff': typeof AdminStaffRouteWithChildren
   '/auth/change-password': typeof AuthChangePasswordRoute
@@ -656,6 +663,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/records': typeof AdminRecordsRoute
   '/admin/routing': typeof AdminRoutingRoute
   '/auth/change-password': typeof AuthChangePasswordRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -748,6 +756,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/messages': typeof MessagesRouteWithChildren
+  '/admin/records': typeof AdminRecordsRoute
   '/admin/routing': typeof AdminRoutingRoute
   '/admin/staff': typeof AdminStaffRouteWithChildren
   '/auth/change-password': typeof AuthChangePasswordRoute
@@ -842,6 +851,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/messages'
+    | '/admin/records'
     | '/admin/routing'
     | '/admin/staff'
     | '/auth/change-password'
@@ -933,6 +943,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/records'
     | '/admin/routing'
     | '/auth/change-password'
     | '/auth/forgot-password'
@@ -1024,6 +1035,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/messages'
+    | '/admin/records'
     | '/admin/routing'
     | '/admin/staff'
     | '/auth/change-password'
@@ -1117,6 +1129,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MessagesRoute: typeof MessagesRouteWithChildren
+  AdminRecordsRoute: typeof AdminRecordsRoute
   AdminRoutingRoute: typeof AdminRoutingRoute
   AdminStaffRoute: typeof AdminStaffRouteWithChildren
   AuthChangePasswordRoute: typeof AuthChangePasswordRoute
@@ -1720,6 +1733,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRoutingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/records': {
+      id: '/admin/records'
+      path: '/admin/records'
+      fullPath: '/admin/records'
+      preLoaderRoute: typeof AdminRecordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roster/templates/': {
       id: '/roster/templates/'
       path: '/roster/templates'
@@ -1881,6 +1901,7 @@ const OrganizationsOrgIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MessagesRoute: MessagesRouteWithChildren,
+  AdminRecordsRoute: AdminRecordsRoute,
   AdminRoutingRoute: AdminRoutingRoute,
   AdminStaffRoute: AdminStaffRouteWithChildren,
   AuthChangePasswordRoute: AuthChangePasswordRoute,

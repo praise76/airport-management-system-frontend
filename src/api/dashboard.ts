@@ -3,15 +3,15 @@ import type { AdminDashboardSummary, HRDashboardSummary, OpsDashboardSummary } f
 
 export async function getAdminDashboardSummary(): Promise<AdminDashboardSummary> {
   const res = await api.get("/dashboard/summary");
-  return res.data;
+  return res.data.data;
 }
 
 export async function getHRDashboardSummary(): Promise<HRDashboardSummary> {
   const res = await api.get("/dashboard/hr");
-  return res.data;
+  return res.data.data;
 }
 
 export async function getOpsDashboardSummary(): Promise<OpsDashboardSummary> {
   const res = await api.get("/dashboard/ops");
-  return res.data;
+  return res.data.data;
 }

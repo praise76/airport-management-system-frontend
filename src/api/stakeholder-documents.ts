@@ -90,3 +90,8 @@ export async function listDocumentQueue(
 ): Promise<ComplianceDocument[]> {
 	return unwrap(await api.get("/stakeholder-orgs/documents", { params }));
 }
+
+/** The server checks current office holders and acting assignments as well as reviewer flags. */
+export async function getStakeholderDocumentAccess(): Promise<{canReview: boolean}> {
+ return unwrap(await api.get('/stakeholder-orgs/documents/access'));
+}

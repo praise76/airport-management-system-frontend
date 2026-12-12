@@ -14,6 +14,7 @@ export interface Task {
   terminalCode?: string;
   departmentId?: string;
   createdBy?: string;
+  createdByUserId?: string;
   createdAt?: string;
   updatedAt?: string;
   visibilityScope?: 'assigned_only' | 'unit' | 'department' | 'public';

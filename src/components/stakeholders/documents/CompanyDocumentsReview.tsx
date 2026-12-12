@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
 	useDocumentChecklist,
+	useStakeholderDocumentAccess,
 	useOrgDocumentHistory,
 	useReviewStakeholderDocument,
 } from "@/hooks/stakeholder-documents";
@@ -24,9 +25,7 @@ import {
 	documentTypeLabel,
 	formatFileSize,
 } from "@/lib/stakeholder-documents";
-import { canReviewStakeholders } from "@/lib/access";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/stores/auth";
 import type {
 	ChecklistItem,
 	ChecklistState,
@@ -109,13 +108,13 @@ function DecisionButtons({
  * beside the approve / ask-for-more-information / reject buttons, and the upload history.
  */
 export function CompanyDocumentsReview({ orgId }: { orgId: string }) {
-	const user = useAuthStore((st) => st.user);
-	const allowed = canReviewStakeholders(user);
+	const access = useStakeholderDocumentAccess();
+	const allowed = access.data?.canReview === true;
 	const { data, isLoading, isError, refetch } = useDocumentChecklist(allowed ? orgId : "");
 	const review = useReviewStakeholderDocument(orgId);
 	const historyId = useId();
 	const [showHistory, setShowHistory] = useState(false);
-	const history = useOrgDocumentHistory(orgId, showHistory);
+	const history = useOrgDocumentHistory(allowed ? orgId : "", allowed && showHistory);
 	const [reasonFor, setReasonFor] = useState<{
 		doc: ComplianceDocument;
 		decision: Exclude<DocumentDecision, "approve">;
@@ -192,6 +191,8 @@ export function CompanyDocumentsReview({ orgId }: { orgId: string }) {
 		</div>
 	));
 
+	if (access.isLoading) return <p role="status">Checking document review access…</p>;
+	if (access.isError) return <p role="alert">Document review access could not be checked. Please reload and try again.</p>;
 	if (!allowed) {
 		return (
 			<div className="py-12 text-center space-y-2">

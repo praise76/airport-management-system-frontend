@@ -22,6 +22,7 @@ export type {
 import { api } from "./client";
 
 export type ListDocumentsParams = {
+	search?: string;
 	page?: number;
 	limit?: number;
 	direction?: DocumentDirection;

@@ -445,13 +445,13 @@ export const useCoverRosterEntry = () => {
   const path=`/roster/${rosterId}/entries/${entryId}/cover`;
   const {data}=updates ? await api.post(path,updates) : await api.delete(path);
   return data.data as RosterEntry;
- },onSuccess:(_data,v)=>{client.invalidateQueries({queryKey:['roster',v.rosterId]});client.invalidateQueries({queryKey:['my-roster']});}});
+ },onSuccess:(_data,v)=>{client.invalidateQueries({queryKey:['roster']});client.invalidateQueries({queryKey:['rosters']});client.invalidateQueries({queryKey:['my-roster']});client.invalidateQueries({queryKey:['attendance']});}});
 };
 
 export const useCorrectPublishedEntry = () => {
  const client=useQueryClient();
  return useMutation({mutationFn:async (v:{rosterId:string;entryId:string;reason:string;updates:Partial<RosterEntry>}) => (await api.post(`/roster/${v.rosterId}/entries/${v.entryId}/correct`,{reason:v.reason,updates:v.updates})).data.data,
- onSuccess:(_data,v)=>{client.invalidateQueries({queryKey:['roster',v.rosterId]});client.invalidateQueries({queryKey:['my-roster']});}});
+ onSuccess:(_data,v)=>{client.invalidateQueries({queryKey:['roster']});client.invalidateQueries({queryKey:['rosters']});client.invalidateQueries({queryKey:['my-roster']});client.invalidateQueries({queryKey:['attendance']});}});
 };
 
 /** Withdraw a published roster before its first day: back to draft, or (admins) removed. */
@@ -469,4 +469,13 @@ export const useWithdrawRoster = () => {
 			if (v.action === "unpublish") void client.invalidateQueries({ queryKey: ["roster", v.id] });
 		},
 	});
+};
+
+/** Add a future shift to a roster that has already been published. */
+export const useAddPublishedRosterEntry = () => {
+ const client = useQueryClient();
+ return useMutation({
+  mutationFn: async (v:{rosterId:string;reason:string;entry:Partial<RosterEntry>}) => (await api.post(`/roster/${v.rosterId}/entries/live`, {reason:v.reason,entry:v.entry})).data.data,
+  onSuccess: () => { for (const key of ['roster','rosters','my-roster','attendance']) client.invalidateQueries({queryKey:[key]}); },
+ });
 };

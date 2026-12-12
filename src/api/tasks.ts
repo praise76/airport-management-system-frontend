@@ -48,8 +48,8 @@ export async function updateTask(id: string, input: TaskUpdate): Promise<Task> {
 }
 
 // Delete a task
-export async function deleteTask(id: string): Promise<void> {
-  await api.delete(`/tasks/${id}`);
+export async function deleteTask(id: string, reason: string): Promise<void> {
+  await api.delete(`/tasks/${id}`, { data: { reason } });
 }
 
 // Assign user to task
