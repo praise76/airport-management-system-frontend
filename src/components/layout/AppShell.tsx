@@ -95,6 +95,7 @@ const navGroups: NavGroup[] = [
 	{
 		label: "Workflow",
 		items: [
+			{ label: "Incidents and handovers", to: "/incidents", icon: Shield },
 			{
 				label: "Documents",
 				to: "/documents",
@@ -109,20 +110,28 @@ const navGroups: NavGroup[] = [
 				roles: [...ROLE_GROUPS.registry],
 			},
 			{
-                label: "Staff renewals",
-                to: "/stakeholders/renewals",
-                icon: FileText,
-            },
-            { label: "Company notices", to: "/stakeholders/notices", icon: FileText },
-            { label: "Company messages", to: "/stakeholders/company-messages", icon: FileText },
-            { label: "On-duty cards", to: "/stakeholders/cards", icon: FileText },
-            { label: "Gate card check", to: "/stakeholders/gate-check", icon: FileText },
-            {
-                label: "Station approvals",
-                to: "/stakeholders/station-approvals",
-                icon: FileText,
-                roles: ["SUPER_ADMIN", "HOD", "HOU"],
-            },
+				label: "Staff renewals",
+				to: "/stakeholders/renewals",
+				icon: FileText,
+			},
+			{ label: "Company notices", to: "/stakeholders/notices", icon: FileText },
+			{
+				label: "Company messages",
+				to: "/stakeholders/company-messages",
+				icon: FileText,
+			},
+			{ label: "On-duty cards", to: "/stakeholders/cards", icon: FileText },
+			{
+				label: "Gate card check",
+				to: "/stakeholders/gate-check",
+				icon: FileText,
+			},
+			{
+				label: "Station approvals",
+				to: "/stakeholders/station-approvals",
+				icon: FileText,
+				roles: ["SUPER_ADMIN", "HOD", "HOU"],
+			},
 			{
 				label: "Tasks",
 				to: "/tasks",
@@ -153,7 +162,7 @@ const navGroups: NavGroup[] = [
 				roles: [...ROLE_GROUPS.stakeholderOfficers],
 				allowIf: canReviewStakeholders,
 			},
-			{ label: "Public duty board", to: "/public/duty-board", icon: Radio },
+			{ label: "Duty board", to: "/public/duty-board", icon: Radio },
 		],
 	},
 	{
@@ -225,7 +234,14 @@ const navGroups: NavGroup[] = [
 							label: "Terminal imprest",
 							to: "/terminals/imprest",
 							icon: Wallet,
-							roles: ["HOD", "RGM", "GM", "SUPER_ADMIN", "ORG_ADMIN", "AUDITOR"],
+							roles: [
+								"HOD",
+								"RGM",
+								"GM",
+								"SUPER_ADMIN",
+								"ORG_ADMIN",
+								"AUDITOR",
+							],
 						},
 					]
 				: []),
@@ -234,9 +250,19 @@ const navGroups: NavGroup[] = [
 	{
 		label: "Compliance & safety",
 		items: [
-			{ label: "Geofence", to: "/geofence", icon: MapPin, roles: [...ROLE_GROUPS.admins] },
+			{
+				label: "Geofence",
+				to: "/geofence",
+				icon: MapPin,
+				roles: [...ROLE_GROUPS.admins],
+			},
 
-			{ label: "Record maintenance", to: "/admin/records", icon: Shield, roles: ["SUPER_ADMIN"] },
+			{
+				label: "Record maintenance",
+				to: "/admin/records",
+				icon: Shield,
+				roles: ["SUPER_ADMIN"],
+			},
 		],
 	},
 	{
@@ -315,7 +341,12 @@ export function AppShell(props: AppShellProps) {
 				...group,
 				items: group.items.filter((item) => {
 					if (!item.roles || item.roles.length === 0) return true;
-					return item.roles.some((r) => userRoles.includes(r)) || !!item.allowIf?.(user) || (!!item.whenRunsTerminal && !!runsTerminal) || (!!item.whenApprovesLeave && !!leaveApprovalLevels?.length);
+					return (
+						item.roles.some((r) => userRoles.includes(r)) ||
+						!!item.allowIf?.(user) ||
+						(!!item.whenRunsTerminal && !!runsTerminal) ||
+						(!!item.whenApprovesLeave && !!leaveApprovalLevels?.length)
+					);
 				}),
 			}))
 			.filter((group) => group.items.length > 0);
@@ -323,7 +354,10 @@ export function AppShell(props: AppShellProps) {
 
 	// The short menu for this person, with everything else they may open under "More".
 	const { shortGroups, moreGroups } = useMemo(() => {
-		const { primary, more } = splitNav<NavItem, NavGroup>(visibleGroups, profileOf(user, !!runsTerminal));
+		const { primary, more } = splitNav<NavItem, NavGroup>(
+			visibleGroups,
+			profileOf(user, !!runsTerminal),
+		);
 		return {
 			shortGroups: primary.length ? [{ label: "", items: primary }] : [],
 			moreGroups: more,
@@ -355,7 +389,11 @@ export function AppShell(props: AppShellProps) {
 					aria-expanded={!collapsed}
 					title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
 				>
-					{collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+					{collapsed ? (
+						<PanelLeftOpen size={20} />
+					) : (
+						<PanelLeftClose size={20} />
+					)}
 				</button>
 				<Link to="/" className="inline-flex items-center">
 					<Logo />
@@ -418,7 +456,11 @@ export function AppShell(props: AppShellProps) {
 							</button>
 						</div>
 						<div className="flex-1 overflow-y-auto">
-							<SidebarNav groups={shortGroups} more={moreGroups} pathname={pathname} />
+							<SidebarNav
+								groups={shortGroups}
+								more={moreGroups}
+								pathname={pathname}
+							/>
 						</div>
 					</div>
 				</div>
@@ -463,7 +505,9 @@ function NavLink({
 			)}
 		>
 			<Icon size={16} className="shrink-0" strokeWidth={2} />
-			<span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>
+			<span className={cn("truncate", collapsed && "sr-only")}>
+				{item.label}
+			</span>
 		</Link>
 	);
 }
@@ -488,15 +532,25 @@ function SidebarNav({
 	onExpand?: () => void;
 }) {
 	const moreCount = more.reduce((n, g) => n + g.items.length, 0);
-	const onMorePage = more.some((g) => g.items.some((item) => isItemActive(item, pathname)));
+	const onMorePage = more.some((g) =>
+		g.items.some((item) => isItemActive(item, pathname)),
+	);
 	const [moreOpen, setMoreOpen] = useState(false);
 	const showMore = moreOpen || onMorePage;
 	return (
-		<nav className={cn("space-y-5", collapsed ? "p-2" : "p-3")} aria-label="Main">
+		<nav
+			className={cn("space-y-5", collapsed ? "p-2" : "p-3")}
+			aria-label="Main"
+		>
 			{groups.map((group) => (
 				<div key={group.label || "short"} className="space-y-0.5">
 					{group.items.map((item) => (
-						<NavLink key={item.to} item={item} pathname={pathname} collapsed={collapsed} />
+						<NavLink
+							key={item.to}
+							item={item}
+							pathname={pathname}
+							collapsed={collapsed}
+						/>
 					))}
 				</div>
 			))}
@@ -521,7 +575,10 @@ function SidebarNav({
 						>
 							<ChevronDown
 								size={16}
-								className={cn("shrink-0 transition-transform", showMore && "rotate-180")}
+								className={cn(
+									"shrink-0 transition-transform",
+									showMore && "rotate-180",
+								)}
 							/>
 							<span>{showMore ? "Show less" : `More (${moreCount})`}</span>
 						</button>

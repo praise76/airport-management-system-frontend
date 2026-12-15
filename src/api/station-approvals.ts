@@ -1,6 +1,14 @@
 import { api } from "./client";
 
-export type ApprovalStation = { id: string; name: string; code: string };
+export type ApprovalStation = {
+	id: string;
+	name: string;
+	code: string;
+	terminalCodes?: string[];
+	unitName?: string | null;
+	departmentName?: string | null;
+	locationDetails?: string | null;
+};
 export type CompanyStations = {
 	id: string;
 	organizationName: string;
@@ -23,7 +31,14 @@ export async function getStationApprovals(): Promise<StationApprovalList> {
 	return res.data.data;
 }
 
-export async function decideStation(companyId: string, stationId: string, approved: boolean): Promise<CompanyStations> {
-	const res = await api.put(`/stakeholder-orgs/${companyId}/station-approvals/${stationId}`, { approved });
+export async function decideStation(
+	companyId: string,
+	stationId: string,
+	approved: boolean,
+): Promise<CompanyStations> {
+	const res = await api.put(
+		`/stakeholder-orgs/${companyId}/station-approvals/${stationId}`,
+		{ approved },
+	);
 	return res.data.data;
 }

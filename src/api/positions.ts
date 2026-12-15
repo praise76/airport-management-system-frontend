@@ -1,4 +1,5 @@
 import { api } from "./client";
+import { positionLevelNumber } from "@/lib/positionLevel";
 import type {
 	Position,
 	PositionInput,
@@ -10,7 +11,7 @@ import type {
 
 const positionView = (row: any): Position => ({
 	...row,
-	level: row.positionLevel ?? row.level,
+	level: positionLevelNumber(row.positionLevel ?? row.level),
 	reportsToId: row.reportsToPositionId ?? row.reportsToId,
 });
 const positionInput = (input: PositionInput | PositionUpdate) => {
@@ -53,7 +54,11 @@ export async function deletePosition(id: string): Promise<void> {
 
 export async function getPositionHierarchy(): Promise<PositionHierarchy[]> {
 	const res = await api.get("/positions/hierarchy");
-	return res.data.data;
+	const mapNode = (row: any): PositionHierarchy => ({
+		...positionView(row),
+		children: (row.children || []).map(mapNode),
+	});
+	return res.data.data.map(mapNode);
 }
 
 export async function assignPosition(

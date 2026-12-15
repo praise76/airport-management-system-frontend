@@ -15,6 +15,7 @@ import type {
 } from "@/types/position";
 import { useAuthStore } from "@/stores/auth";
 import { useState } from "react";
+import { positionLevelBadge, positionLevelName } from "@/lib/positionLevel";
 
 export const Route = createFileRoute("/positions/")({
 	beforeLoad: () => {
@@ -152,16 +153,8 @@ function PositionsList({ onSelect }: { onSelect: (p: Position) => void }) {
 				.map(([level, positionsInLevel]) => (
 					<div key={level}>
 						<h3 className="text-sm font-medium text-[color-mix(in_oklab,var(--color-text)_60%,transparent)] mb-2">
-							Level {level} ·{" "}
-							{(
-								{
-									1: "Executive",
-									2: "Senior management",
-									3: "Middle management",
-									4: "Supervisor",
-									5: "Staff",
-								} as Record<number, string>
-							)[level] || "Unspecified"}
+							{Number(level) > 0 ? `Level ${level} · ` : ""}
+							{positionLevelName(Number(level))}
 						</h3>
 						<div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
 							{positionsInLevel.map((pos) => (
@@ -182,7 +175,7 @@ function PositionsList({ onSelect }: { onSelect: (p: Position) => void }) {
 										<span
 											className={`px-2 py-1 rounded text-xs font-medium ${levelColors[pos.level % levelColors.length]}`}
 										>
-											L{pos.level}
+											{positionLevelBadge(pos.level)}
 										</span>
 									</div>
 								</div>
@@ -262,8 +255,8 @@ function HierarchyNode({
 					</div>
 				)}
 				<div className="flex items-center gap-3">
-					<div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/20 flex items-center justify-center text-sm font-medium text-[var(--color-primary)]">
-						L{node.level}
+					<div className="min-w-8 h-8 px-2 rounded-lg bg-[var(--color-primary)]/20 flex items-center justify-center text-sm font-medium text-[var(--color-primary)]">
+						{positionLevelBadge(node.level)}
 					</div>
 					<span className="font-medium">{node.title}</span>
 				</div>
@@ -421,7 +414,9 @@ function PositionDetailModal({
 									<span className="text-[color-mix(in_oklab,var(--color-text)_60%,transparent)]">
 										Level
 									</span>
-									<p className="font-medium">{position.level}</p>
+									<p className="font-medium">
+										{positionLevelBadge(position.level)}
+									</p>
 								</div>
 								<div>
 									<span className="text-[color-mix(in_oklab,var(--color-text)_60%,transparent)]">
@@ -580,7 +575,7 @@ function CreatePositionModal({ onClose }: { onClose: () => void }) {
 							<option value="">None (Top Level)</option>
 							{positions.map((p) => (
 								<option key={p.id} value={p.id}>
-									{p.title} (L{p.level})
+									{p.title} ({positionLevelBadge(p.level)})
 								</option>
 							))}
 						</select>

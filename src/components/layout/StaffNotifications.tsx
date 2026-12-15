@@ -24,7 +24,10 @@ const when = (iso: string) =>
 	});
 
 /** Where a notice takes you: the thing it is about. */
-function target(n: StaffNotification): { to: string; params?: Record<string, string> } {
+function target(n: StaffNotification): {
+	to: string;
+	params?: Record<string, string>;
+} {
 	switch (n.relatedEntityType) {
 		case "document":
 			return n.relatedEntityId
@@ -32,22 +35,42 @@ function target(n: StaffNotification): { to: string; params?: Record<string, str
 				: { to: "/documents" };
 		case "stakeholder_lease":
 			return n.relatedEntityId
-				? { to: "/stakeholders/$stakeholderId", params: { stakeholderId: n.relatedEntityId } }
+				? {
+						to: "/stakeholders/$stakeholderId",
+						params: { stakeholderId: n.relatedEntityId },
+					}
 				: { to: "/stakeholders" };
 		case "station_approval":
 			return { to: "/stakeholders/station-approvals" };
 		case "conversation":
 			return n.relatedEntityId
-				? { to: "/messages/$conversationId", params: { conversationId: n.relatedEntityId } }
+				? {
+						to: "/messages/$conversationId",
+						params: { conversationId: n.relatedEntityId },
+					}
 				: { to: "/messages" };
 		case "swap_request":
 			return { to: "/swaps" };
+		case "incident":
+			return n.relatedEntityId
+				? {
+						to: "/incidents/$incidentId",
+						params: { incidentId: n.relatedEntityId },
+					}
+				: { to: "/incidents" };
 		case "task":
 			return { to: "/tasks" };
 		case "requisition":
 			return n.relatedEntityId
-				? { to: "/inventory/requisitions/$requisitionId", params: { requisitionId: n.relatedEntityId } }
+				? {
+						to: "/inventory/requisitions/$requisitionId",
+						params: { requisitionId: n.relatedEntityId },
+					}
 				: { to: "/inventory/requisitions" };
+		case "leave":
+			return /awaiting .* review/i.test(n.subject ?? "")
+				? { to: "/admin/leave/approvals" }
+				: { to: "/self-service" };
 		case "leave_application":
 			// A request waiting for me goes to the approvals list; my own decision to my page.
 			return /to review/i.test(n.subject ?? "")
@@ -78,7 +101,9 @@ export function StaffNotifications() {
 					variant="ghost"
 					size="icon"
 					className="relative"
-					aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+					aria-label={
+						unread ? `Notifications, ${unread} unread` : "Notifications"
+					}
 				>
 					<Bell size={18} />
 					{unread > 0 && (
@@ -130,11 +155,15 @@ export function StaffNotifications() {
 										)}
 									>
 										{n.subject && (
-											<span className={cn("block", !n.readAt && "font-semibold")}>
+											<span
+												className={cn("block", !n.readAt && "font-semibold")}
+											>
 												{n.subject}
 											</span>
 										)}
-										<span className="block text-muted-foreground">{n.body}</span>
+										<span className="block text-muted-foreground">
+											{n.body}
+										</span>
 										<span className="mt-0.5 block text-xs text-muted-foreground">
 											{when(n.createdAt)}
 										</span>

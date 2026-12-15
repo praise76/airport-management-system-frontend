@@ -107,6 +107,11 @@ export function plainMessage(
 ): string {
 	// Whatever the server calls a 5xx ("Internal error", a database message), it is not something
 	// the person can act on: say it is on our side and what to do.
+	if (
+		status === 503 &&
+		message === "We could not send your sign-in code. Please try again later."
+	)
+		return message;
 	if (status >= 500) return SERVER_PROBLEM;
 	// "Check the form" means nothing on a list or page that is only being read.
 	if (method.toLowerCase() === "get" && status === 400) return LOAD_FAILED;

@@ -50,9 +50,9 @@ describe("friendlyError", () => {
 		expect(plainMessage(400, "Validation failed", undefined, "get")).toBe(
 			LOAD_FAILED,
 		);
-		expect(plainMessage(400, "Validation failed", { id: ["Invalid uuid"] }, "GET")).toBe(
-			LOAD_FAILED,
-		);
+		expect(
+			plainMessage(400, "Validation failed", { id: ["Invalid uuid"] }, "GET"),
+		).toBe(LOAD_FAILED);
 		// a form submit still names the field
 		expect(
 			plainMessage(400, "Validation failed", { title: ["Required"] }, "post"),
@@ -62,7 +62,12 @@ describe("friendlyError", () => {
 		expect(plainMessage(404, "Route not found")).toMatch(/isn't available/);
 	});
 	it("never shows a server's own wording for a 5xx", () => {
-		for (const m of ["Internal error", "Internal server error", "relation \"x\" does not exist", ""])
+		for (const m of [
+			"Internal error",
+			"Internal server error",
+			'relation "x" does not exist',
+			"",
+		])
 			expect(plainMessage(500, m)).toBe(SERVER_PROBLEM);
 		expect(plainMessage(503, "Service Unavailable")).toBe(SERVER_PROBLEM);
 	});
@@ -74,4 +79,14 @@ describe("friendlyError", () => {
 			/admins/,
 		);
 	});
+});
+
+it("preserves an actionable sign-in email outage while hiding unrelated server errors", () => {
+	expect(
+		plainMessage(
+			503,
+			"We could not send your sign-in code. Please try again later.",
+		),
+	).toBe("We could not send your sign-in code. Please try again later.");
+	expect(plainMessage(503, "SMTP password rejected")).toBe(SERVER_PROBLEM);
 });

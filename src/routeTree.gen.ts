@@ -26,6 +26,7 @@ import { Route as PositionsIndexRouteImport } from './routes/positions/index'
 import { Route as OrganizationsIndexRouteImport } from './routes/organizations/index'
 import { Route as MessagesIndexRouteImport } from './routes/messages/index'
 import { Route as InspectionsIndexRouteImport } from './routes/inspections/index'
+import { Route as IncidentsIndexRouteImport } from './routes/incidents/index'
 import { Route as GroupsIndexRouteImport } from './routes/groups/index'
 import { Route as GeofenceIndexRouteImport } from './routes/geofence/index'
 import { Route as DocumentsIndexRouteImport } from './routes/documents/index'
@@ -73,6 +74,7 @@ import { Route as OrganizationsNewRouteImport } from './routes/organizations/new
 import { Route as OrganizationsOrgIdRouteImport } from './routes/organizations/$orgId'
 import { Route as MessagesNewRouteImport } from './routes/messages/new'
 import { Route as MessagesConversationIdRouteImport } from './routes/messages/$conversationId'
+import { Route as IncidentsIncidentIdRouteImport } from './routes/incidents/$incidentId'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups/$groupId'
 import { Route as DocumentsRegistryRouteImport } from './routes/documents/registry'
 import { Route as DocumentsNewRouteImport } from './routes/documents/new'
@@ -184,6 +186,11 @@ const MessagesIndexRoute = MessagesIndexRouteImport.update({
 const InspectionsIndexRoute = InspectionsIndexRouteImport.update({
   id: '/inspections/',
   path: '/inspections/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IncidentsIndexRoute = IncidentsIndexRouteImport.update({
+  id: '/incidents/',
+  path: '/incidents/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GroupsIndexRoute = GroupsIndexRouteImport.update({
@@ -428,6 +435,11 @@ const MessagesConversationIdRoute = MessagesConversationIdRouteImport.update({
   path: '/$conversationId',
   getParentRoute: () => MessagesRoute,
 } as any)
+const IncidentsIncidentIdRoute = IncidentsIncidentIdRouteImport.update({
+  id: '/incidents/$incidentId',
+  path: '/incidents/$incidentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
   id: '/groups/$groupId',
   path: '/groups/$groupId',
@@ -582,6 +594,7 @@ export interface FileRoutesByFullPath {
   '/documents/new': typeof DocumentsNewRoute
   '/documents/registry': typeof DocumentsRegistryRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/incidents/$incidentId': typeof IncidentsIncidentIdRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/messages/new': typeof MessagesNewRoute
   '/organizations/$orgId': typeof OrganizationsOrgIdRouteWithChildren
@@ -629,6 +642,7 @@ export interface FileRoutesByFullPath {
   '/documents': typeof DocumentsIndexRoute
   '/geofence': typeof GeofenceIndexRoute
   '/groups': typeof GroupsIndexRoute
+  '/incidents': typeof IncidentsIndexRoute
   '/inspections': typeof InspectionsIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/organizations': typeof OrganizationsIndexRoute
@@ -673,6 +687,7 @@ export interface FileRoutesByTo {
   '/documents/new': typeof DocumentsNewRoute
   '/documents/registry': typeof DocumentsRegistryRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/incidents/$incidentId': typeof IncidentsIncidentIdRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/messages/new': typeof MessagesNewRoute
   '/organizations/$orgId': typeof OrganizationsOrgIdRouteWithChildren
@@ -720,6 +735,7 @@ export interface FileRoutesByTo {
   '/documents': typeof DocumentsIndexRoute
   '/geofence': typeof GeofenceIndexRoute
   '/groups': typeof GroupsIndexRoute
+  '/incidents': typeof IncidentsIndexRoute
   '/inspections': typeof InspectionsIndexRoute
   '/messages': typeof MessagesIndexRoute
   '/organizations': typeof OrganizationsIndexRoute
@@ -767,6 +783,7 @@ export interface FileRoutesById {
   '/documents/new': typeof DocumentsNewRoute
   '/documents/registry': typeof DocumentsRegistryRoute
   '/groups/$groupId': typeof GroupsGroupIdRoute
+  '/incidents/$incidentId': typeof IncidentsIncidentIdRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/messages/new': typeof MessagesNewRoute
   '/organizations/$orgId': typeof OrganizationsOrgIdRouteWithChildren
@@ -814,6 +831,7 @@ export interface FileRoutesById {
   '/documents/': typeof DocumentsIndexRoute
   '/geofence/': typeof GeofenceIndexRoute
   '/groups/': typeof GroupsIndexRoute
+  '/incidents/': typeof IncidentsIndexRoute
   '/inspections/': typeof InspectionsIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/organizations/': typeof OrganizationsIndexRoute
@@ -862,6 +880,7 @@ export interface FileRouteTypes {
     | '/documents/new'
     | '/documents/registry'
     | '/groups/$groupId'
+    | '/incidents/$incidentId'
     | '/messages/$conversationId'
     | '/messages/new'
     | '/organizations/$orgId'
@@ -909,6 +928,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/geofence'
     | '/groups'
+    | '/incidents'
     | '/inspections'
     | '/messages/'
     | '/organizations'
@@ -953,6 +973,7 @@ export interface FileRouteTypes {
     | '/documents/new'
     | '/documents/registry'
     | '/groups/$groupId'
+    | '/incidents/$incidentId'
     | '/messages/$conversationId'
     | '/messages/new'
     | '/organizations/$orgId'
@@ -1000,6 +1021,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/geofence'
     | '/groups'
+    | '/incidents'
     | '/inspections'
     | '/messages'
     | '/organizations'
@@ -1046,6 +1068,7 @@ export interface FileRouteTypes {
     | '/documents/new'
     | '/documents/registry'
     | '/groups/$groupId'
+    | '/incidents/$incidentId'
     | '/messages/$conversationId'
     | '/messages/new'
     | '/organizations/$orgId'
@@ -1093,6 +1116,7 @@ export interface FileRouteTypes {
     | '/documents/'
     | '/geofence/'
     | '/groups/'
+    | '/incidents/'
     | '/inspections/'
     | '/messages/'
     | '/organizations/'
@@ -1140,6 +1164,7 @@ export interface RootRouteChildren {
   DocumentsNewRoute: typeof DocumentsNewRoute
   DocumentsRegistryRoute: typeof DocumentsRegistryRoute
   GroupsGroupIdRoute: typeof GroupsGroupIdRoute
+  IncidentsIncidentIdRoute: typeof IncidentsIncidentIdRoute
   OrganizationsOrgIdRoute: typeof OrganizationsOrgIdRouteWithChildren
   OrganizationsNewRoute: typeof OrganizationsNewRoute
   PublicDutyBoardRoute: typeof PublicDutyBoardRoute
@@ -1185,6 +1210,7 @@ export interface RootRouteChildren {
   DocumentsIndexRoute: typeof DocumentsIndexRoute
   GeofenceIndexRoute: typeof GeofenceIndexRoute
   GroupsIndexRoute: typeof GroupsIndexRoute
+  IncidentsIndexRoute: typeof IncidentsIndexRoute
   InspectionsIndexRoute: typeof InspectionsIndexRoute
   OrganizationsIndexRoute: typeof OrganizationsIndexRoute
   PositionsIndexRoute: typeof PositionsIndexRoute
@@ -1332,6 +1358,13 @@ declare module '@tanstack/react-router' {
       path: '/inspections'
       fullPath: '/inspections'
       preLoaderRoute: typeof InspectionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/incidents/': {
+      id: '/incidents/'
+      path: '/incidents'
+      fullPath: '/incidents'
+      preLoaderRoute: typeof IncidentsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/groups/': {
@@ -1663,6 +1696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesConversationIdRouteImport
       parentRoute: typeof MessagesRoute
     }
+    '/incidents/$incidentId': {
+      id: '/incidents/$incidentId'
+      path: '/incidents/$incidentId'
+      fullPath: '/incidents/$incidentId'
+      preLoaderRoute: typeof IncidentsIncidentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/groups/$groupId': {
       id: '/groups/$groupId'
       path: '/groups/$groupId'
@@ -1912,6 +1952,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocumentsNewRoute: DocumentsNewRoute,
   DocumentsRegistryRoute: DocumentsRegistryRoute,
   GroupsGroupIdRoute: GroupsGroupIdRoute,
+  IncidentsIncidentIdRoute: IncidentsIncidentIdRoute,
   OrganizationsOrgIdRoute: OrganizationsOrgIdRouteWithChildren,
   OrganizationsNewRoute: OrganizationsNewRoute,
   PublicDutyBoardRoute: PublicDutyBoardRoute,
@@ -1957,6 +1998,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocumentsIndexRoute: DocumentsIndexRoute,
   GeofenceIndexRoute: GeofenceIndexRoute,
   GroupsIndexRoute: GroupsIndexRoute,
+  IncidentsIndexRoute: IncidentsIndexRoute,
   InspectionsIndexRoute: InspectionsIndexRoute,
   OrganizationsIndexRoute: OrganizationsIndexRoute,
   PositionsIndexRoute: PositionsIndexRoute,

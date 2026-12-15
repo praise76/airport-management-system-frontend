@@ -4,7 +4,7 @@ import { Loader2, Megaphone } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/api/client";
-import { createGroupConversation, sendMessage } from "@/api/messaging";
+import { createIncident } from "@/api/incidents";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -86,21 +86,15 @@ export function ReportIssue({
 		mutationFn: async () => {
 			const to = issueRecipients(list, who, urgent, adoIds, myId);
 			const text = issue.trim();
-			const convo = await createGroupConversation({
-				name: `Issue at ${terminal.name}: ${text.slice(0, 40)}${text.length > 40 ? "…" : ""}`,
-				description: `Reported at ${terminal.name}`,
-				memberIds: to,
-				type: urgent ? "emergency" : "group",
-			} as any);
-			await sendMessage(convo.id, {
-				content: text,
-				messageType: urgent ? "emergency" : "text",
-				priority: urgent ? "critical" : "normal",
-				requiresAcknowledgment: urgent,
-				// Rings the recipients' bell even when the ping is not urgent.
-				metadata: { ping: true },
+			const report = await createIncident({
+				title: `Issue at ${terminal.name}: ${text.slice(0, 100)}`,
+				description: text,
+				terminalId: terminal.id,
+				receivingUserId: who,
+				recipientIds: to,
+				priority: urgent ? "urgent" : "normal",
 			});
-			return { id: convo.id as string, count: to.length };
+			return { id: report.id, count: to.length };
 		},
 		onSuccess: ({ id, count }) => {
 			setChatId(id);
@@ -143,14 +137,14 @@ export function ReportIssue({
 					{chatId ? (
 						<div className="space-y-3 text-sm">
 							<p>
-								Sent.{urgent ? " Each person is asked to acknowledge it." : ""}
+								Sent.{urgent ? " The receiving owner must acknowledge it." : ""}
 							</p>
 							<Button asChild variant="outline">
 								<Link
-									to="/messages/$conversationId"
-									params={{ conversationId: chatId }}
+									to="/incidents/$incidentId"
+									params={{ incidentId: chatId }}
 								>
-									Open the chat
+									Open incident and history
 								</Link>
 							</Button>
 						</div>
@@ -209,7 +203,7 @@ export function ReportIssue({
 									<span className="font-medium">Urgent</span>
 									<span className="block text-muted-foreground">
 										Also alerts the Airport Duty Officer on duty at this
-										terminal; everyone must acknowledge it.
+										terminal; the receiving owner acknowledges it.
 									</span>
 								</span>
 							</label>
